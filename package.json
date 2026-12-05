@@ -1,0 +1,12 @@
+{
+  "name": "face-attendance",
+  "private": true,
+  "scripts": {
+    "download-models": "bash scripts/download-models.sh",
+    "dev:ai": "cd face-service && cargo run --release",
+    "dev:web": "pnpm --dir web dev",
+    "dev": "bash scripts/dev.sh",
+    "build": "pnpm --dir web build && (cd face-service && cargo build --release)",
+    "test": "(cd face-service && cargo test) && pnpm --dir web test"
+  }
+}

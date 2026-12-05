@@ -1,0 +1,17 @@
+node_modules/
+.next/
+.open-next/
+.wrangler/
+dist/
+target/
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+.env
+.env.local
+face-service/models/*.onnx
+web/public/models/*.onnx
+web/public/ort/*
+*.tsbuildinfo
+.DS_Store

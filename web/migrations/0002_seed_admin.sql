@@ -1,0 +1,1 @@
+INSERT OR IGNORE INTO "Admin" (id, username, passwordHash) VALUES ('admin-default', 'admin', 'pbkdf2:100000:e32863ee7916b60c8e319a63f742ef6f:a8e1f7e4a55edab8e67d89d972d8638ca4329b8af07904a07fbf4b5104cda700');
