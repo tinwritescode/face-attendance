@@ -3,15 +3,15 @@ import type * as React from "react";
 import { cn } from "@/lib/utils";
 
 const alertVariants = cva(
-  "relative flex w-full items-start gap-3 rounded-xl border px-4 py-3 text-sm [&>svg]:mt-0.5 [&>svg]:size-4 [&>svg]:shrink-0",
+  "relative flex w-full items-start gap-3 rounded-2xl border px-4 py-3 text-sm backdrop-blur-md [&>svg]:mt-0.5 [&>svg]:size-4 [&>svg]:shrink-0",
   {
     variants: {
       variant: {
-        default: "border-border bg-secondary/60 text-foreground",
-        info: "border-blue-200 bg-blue-50/90 text-blue-900 [&>svg]:text-blue-600",
-        success: "border-emerald-200 bg-emerald-50/90 text-emerald-900 [&>svg]:text-emerald-600",
-        warning: "border-amber-200 bg-amber-50/90 text-amber-900 [&>svg]:text-amber-600",
-        destructive: "border-rose-200 bg-rose-50/90 text-rose-900 [&>svg]:text-rose-600",
+        default: "border-white/75 bg-white/65 text-foreground",
+        info: "border-blue-300/65 bg-blue-50/75 text-blue-950 [&>svg]:text-blue-600",
+        success: "border-emerald-300/65 bg-emerald-50/80 text-emerald-950 [&>svg]:text-emerald-600",
+        warning: "border-amber-300/65 bg-amber-50/80 text-amber-950 [&>svg]:text-amber-600",
+        destructive: "border-rose-300/65 bg-rose-50/80 text-rose-950 [&>svg]:text-rose-600",
       },
     },
     defaultVariants: {

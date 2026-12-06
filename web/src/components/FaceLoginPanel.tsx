@@ -19,6 +19,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { z } from "zod";
+import { GlassTabs } from "@/components/liquid-glass";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -31,7 +32,6 @@ import {
 } from "@/components/ui/card";
 import { extractFaceInBrowser, FaceAiError } from "@/lib/browser-face-ai";
 import { playCheckInChime } from "@/lib/sound";
-import { cn } from "@/lib/utils";
 import { WebcamCapture } from "./WebcamCapture";
 
 const faceLoginResultSchema = z.object({
@@ -94,8 +94,8 @@ function LiveSchoolClock() {
   }).format(now);
 
   return (
-    <div className="flex items-center gap-3 rounded-xl border border-border bg-white px-4 py-2.5 shadow-xs">
-      <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-blue-50 text-blue-700">
+    <div className="flex items-center gap-3 rounded-2xl border border-white/80 bg-white/60 px-4 py-2.5 shadow-xs backdrop-blur-md">
+      <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-500/15 text-blue-700">
         <Clock className="h-4 w-4" />
       </div>
       <div className="leading-tight">
@@ -247,25 +247,27 @@ export function FaceLoginPanel() {
   return (
     <div className="space-y-5 sm:space-y-6">
       {/* Hero Banner */}
-      <section className="flex flex-col justify-between gap-4 rounded-2xl border border-border bg-white p-4 shadow-xs sm:flex-row sm:items-center sm:p-6">
-        <div className="space-y-1.5">
-          <div className="flex flex-wrap items-center gap-2">
-            <Badge variant="info">
-              <Sparkles className="h-3 w-3" />
-              Trường THPT Cần Đước
-            </Badge>
-            <Badge variant="outline">Phạm vi lớp học • ONNX AI</Badge>
+      <Card>
+        <div className="flex flex-col justify-between gap-4 p-4 sm:flex-row sm:items-center sm:p-6">
+          <div className="space-y-1.5">
+            <div className="flex flex-wrap items-center gap-2">
+              <Badge variant="info">
+                <Sparkles className="h-3 w-3" />
+                Trường THPT Cần Đước
+              </Badge>
+              <Badge variant="outline">Phạm vi lớp học • ONNX AI</Badge>
+            </div>
+            <h1 className="text-xl font-bold tracking-tight text-foreground sm:text-3xl">
+              Điểm danh học sinh bằng khuôn mặt
+            </h1>
+            <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground">
+              Học sinh chỉ cần nhìn vào camera trước lớp để AI nhận diện và tự động ghi nhận điểm
+              danh — nhanh gọn, không cần thẻ từ hay mật khẩu.
+            </p>
           </div>
-          <h1 className="text-xl font-bold tracking-tight text-foreground sm:text-3xl">
-            Điểm danh học sinh bằng khuôn mặt
-          </h1>
-          <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground">
-            Học sinh chỉ cần nhìn vào camera trước lớp để AI nhận diện và tự động ghi nhận điểm
-            danh — nhanh gọn, không cần thẻ từ hay mật khẩu.
-          </p>
+          <LiveSchoolClock />
         </div>
-        <LiveSchoolClock />
-      </section>
+      </Card>
 
       {/* Main Workspace Grid */}
       <div className="grid grid-cols-1 gap-5 sm:gap-6 lg:grid-cols-12">
@@ -286,61 +288,57 @@ export function FaceLoginPanel() {
                 type="button"
                 variant="outline"
                 size="sm"
-                className="min-w-10 shrink-0 px-2.5 sm:min-w-0 sm:px-3"
+                className="min-w-10 shrink-0 gap-0! px-2.5! sm:min-w-0 sm:gap-1.5! sm:px-3!"
                 aria-label={soundEnabled ? "Tắt âm báo" : "Bật âm báo"}
                 onClick={() => setSoundEnabled((v) => !v)}
                 title={soundEnabled ? "Tắt âm báo" : "Bật âm báo"}
               >
                 {soundEnabled ? (
-                  <>
-                    <Volume2 className="h-4 w-4 text-emerald-600" />
-                    <span className="hidden text-xs sm:inline">Âm báo bật</span>
-                  </>
+                  <Volume2 className="h-4 w-4 text-emerald-600" />
                 ) : (
-                  <>
-                    <VolumeX className="h-4 w-4 text-muted-foreground" />
-                    <span className="hidden text-xs sm:inline">Đã tắt tiếng</span>
-                  </>
+                  <VolumeX className="h-4 w-4 text-muted-foreground" />
                 )}
+                <span className="hidden text-xs sm:inline">
+                  {soundEnabled ? "Âm báo bật" : "Đã tắt tiếng"}
+                </span>
               </Button>
             </div>
 
-            {/* Segmented Mode Tabs */}
-            <div className="mt-4 grid grid-cols-2 gap-1.5 rounded-xl border border-border bg-secondary/70 p-1">
-              <button
-                type="button"
-                onClick={() => {
-                  setMode("kiosk");
+            {/* Liquid Glass Travelling Lens Mode Tabs */}
+            <div className="mt-4">
+              <GlassTabs<ScanMode>
+                aria-label="Chế độ quét khuôn mặt"
+                size="lg"
+                value={mode}
+                onValueChange={(next) => {
+                  setMode(next);
                   setError(null);
                 }}
-                className={cn(
-                  "flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg px-2.5 py-2 text-xs font-semibold transition-all sm:gap-2 sm:px-3 sm:text-sm cursor-pointer",
-                  mode === "kiosk"
-                    ? "bg-white text-foreground shadow-xs ring-1 ring-black/5"
-                    : "text-muted-foreground hover:text-foreground",
-                )}
-              >
-                <MonitorSmartphone className="h-4 w-4 shrink-0 text-emerald-600" />
-                <span className="sm:hidden">Kiosk tự động</span>
-                <span className="hidden sm:inline">Kiosk cửa lớp (Tự động)</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setMode("login");
-                  setError(null);
-                }}
-                className={cn(
-                  "flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg px-2.5 py-2 text-xs font-semibold transition-all sm:gap-2 sm:px-3 sm:text-sm cursor-pointer",
-                  mode === "login"
-                    ? "bg-white text-foreground shadow-xs ring-1 ring-black/5"
-                    : "text-muted-foreground hover:text-foreground",
-                )}
-              >
-                <UserCheck className="h-4 w-4 shrink-0 text-blue-600" />
-                <span className="sm:hidden">Đăng nhập mặt</span>
-                <span className="hidden sm:inline">Đăng nhập khuôn mặt</span>
-              </button>
+                highlightClassName="bg-white/95 shadow-xs"
+                className="flex w-full border border-white/75 bg-white/45 backdrop-blur-md [&_[role=radio]]:min-h-[44px] [&_[role=radio]]:flex-1 [&_[role=radio]]:px-2 [&_[role=radio]]:text-xs sm:[&_[role=radio]]:px-4 sm:[&_[role=radio]]:text-sm"
+                options={[
+                  {
+                    value: "kiosk",
+                    icon: <MonitorSmartphone className="h-4 w-4 text-emerald-600" />,
+                    label: (
+                      <>
+                        <span className="sm:hidden">Kiosk tự động</span>
+                        <span className="hidden sm:inline">Kiosk cửa lớp (Tự động)</span>
+                      </>
+                    ),
+                  },
+                  {
+                    value: "login",
+                    icon: <UserCheck className="h-4 w-4 text-blue-600" />,
+                    label: (
+                      <>
+                        <span className="sm:hidden">Đăng nhập mặt</span>
+                        <span className="hidden sm:inline">Đăng nhập khuôn mặt</span>
+                      </>
+                    ),
+                  },
+                ]}
+              />
             </div>
           </CardHeader>
 
@@ -380,7 +378,7 @@ export function FaceLoginPanel() {
                       <Button
                         type="button"
                         variant="outline"
-                        className="h-10 w-full whitespace-nowrap px-3 text-xs sm:text-sm"
+                        className="h-10 w-full whitespace-nowrap px-3! text-xs! sm:text-sm!"
                       >
                         <UserPlus className="h-4 w-4" />
                         <span>Đăng ký</span>
@@ -390,7 +388,7 @@ export function FaceLoginPanel() {
                       <Button
                         type="button"
                         variant="outline"
-                        className="h-10 w-full whitespace-nowrap px-3 text-xs sm:text-sm"
+                        className="h-10 w-full whitespace-nowrap px-3! text-xs! sm:text-sm!"
                       >
                         <BookOpen className="h-4 w-4 text-blue-600" />
                         <span>Hướng dẫn</span>
@@ -532,19 +530,19 @@ export function FaceLoginPanel() {
             <CardContent className="space-y-4">
               <div className="grid grid-cols-2 gap-2.5">
                 <Link href="/register" className="block min-w-0">
-                  <Button variant="outline" className="w-full justify-center px-2.5 text-xs sm:justify-start sm:px-3.5 sm:text-sm">
+                  <Button variant="outline" className="w-full justify-center px-2.5! text-xs! sm:justify-start sm:px-3.5! sm:text-sm!">
                     <UserPlus className="h-4 w-4 text-blue-600" />
                     <span className="truncate">Đăng ký mới</span>
                   </Button>
                 </Link>
                 <Link href="/admin" className="block min-w-0">
-                  <Button variant="outline" className="w-full justify-center px-2.5 text-xs sm:justify-start sm:px-3.5 sm:text-sm">
+                  <Button variant="outline" className="w-full justify-center px-2.5! text-xs! sm:justify-start sm:px-3.5! sm:text-sm!">
                     <ShieldCheck className="h-4 w-4 text-emerald-600" />
                     <span className="truncate">Trang Admin</span>
                   </Button>
                 </Link>
                 <Link href="/docs" className="col-span-2 block min-w-0">
-                  <Button variant="secondary" className="w-full justify-center px-3 text-xs sm:justify-start sm:text-sm">
+                  <Button variant="secondary" className="w-full justify-center px-3! text-xs! sm:justify-start sm:text-sm!">
                     <BookOpen className="h-4 w-4 text-indigo-600" />
                     <span className="truncate">Xem hướng dẫn sử dụng chi tiết</span>
                   </Button>

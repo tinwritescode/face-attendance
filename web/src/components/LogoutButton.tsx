@@ -35,23 +35,14 @@ export function LogoutButton({
       onClick={() => void handleLogout()}
     >
       <LogOut className="h-3.5 w-3.5" />
-      {loading ? (
-        compactMobile ? (
-          <>
-            <span className="sm:hidden">Thoát...</span>
-            <span className="hidden sm:inline">Đang thoát...</span>
-          </>
-        ) : (
-          <span>Đang thoát...</span>
-        )
-      ) : compactMobile ? (
-        <>
-          <span className="sm:hidden">Thoát</span>
-          <span className="hidden sm:inline">{label}</span>
-        </>
-      ) : (
-        <span>{label}</span>
-      )}
+      <span>
+        {compactMobile ? (
+          <span className="sm:hidden">{loading ? "Thoát..." : "Thoát"}</span>
+        ) : null}
+        <span className={compactMobile ? "hidden sm:inline" : undefined}>
+          {loading ? "Đang thoát..." : label}
+        </span>
+      </span>
     </Button>
   );
 }

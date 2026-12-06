@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { useCallback, useMemo, useState } from "react";
 import { z } from "zod";
+import { GlassTabs } from "@/components/liquid-glass";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -217,7 +218,7 @@ export function AdminAttendanceView({
               aria-label="Chọn ngày điểm danh"
               value={selectedDate}
               onChange={(e) => handleDateChange(e.target.value)}
-              className="h-10 w-full rounded-lg border border-input bg-card px-3 text-base font-medium text-foreground shadow-xs outline-none focus:border-ring sm:h-9 sm:w-auto sm:text-sm"
+              className="h-10 w-full rounded-xl border border-white/80 bg-white/75 px-3 text-base font-medium text-foreground shadow-xs ring-1 ring-slate-900/8 backdrop-blur-md outline-none focus:border-blue-400 focus:bg-white/95 sm:h-9 sm:w-auto sm:text-sm"
             />
 
             <div className="grid grid-cols-3 gap-2 sm:flex sm:items-center">
@@ -225,7 +226,7 @@ export function AdminAttendanceView({
                 type="button"
                 variant="outline"
                 size="sm"
-                className="w-full whitespace-nowrap px-2 gap-1.5 sm:w-auto sm:px-3"
+                className="w-full whitespace-nowrap px-2! gap-1.5! sm:w-auto sm:px-3!"
                 disabled={loading}
                 onClick={() => void loadForDate(selectedDate)}
               >
@@ -237,7 +238,7 @@ export function AdminAttendanceView({
                 type="button"
                 variant="secondary"
                 size="sm"
-                className="w-full whitespace-nowrap px-2 gap-1.5 sm:w-auto sm:px-3"
+                className="w-full whitespace-nowrap px-2! gap-1.5! sm:w-auto sm:px-3!"
                 disabled={data.rows.length === 0}
                 onClick={handleExportCsv}
               >
@@ -245,7 +246,7 @@ export function AdminAttendanceView({
                 <span>Xuất CSV</span>
               </Button>
 
-              <div className="flex [&>button]:w-full [&>button]:whitespace-nowrap [&>button]:px-2 [&>button]:gap-1.5 sm:[&>button]:px-3">
+              <div className="flex [&>button]:w-full [&>button]:whitespace-nowrap [&>button]:px-2! [&>button]:gap-1.5! sm:[&>button]:px-3!">
                 <LogoutButton compactMobile />
               </div>
             </div>
@@ -332,7 +333,7 @@ export function AdminAttendanceView({
 
           <div className="flex w-full flex-col gap-2 sm:flex-row sm:items-center lg:w-auto">
             <div className="relative w-full sm:w-56">
-              <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
+              <Search className="pointer-events-none absolute left-3 top-1/2 z-10 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
               <Input
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
@@ -341,29 +342,19 @@ export function AdminAttendanceView({
               />
             </div>
 
-            <div className="grid w-full grid-cols-3 rounded-lg border border-border bg-secondary/60 p-1 text-xs sm:inline-flex sm:w-auto">
-              {(
-                [
-                  { id: "all", label: "Tất cả" },
-                  { id: "present", label: "Có mặt" },
-                  { id: "absent", label: "Chưa quét" },
-                ] as const
-              ).map((tab) => (
-                <button
-                  key={tab.id}
-                  type="button"
-                  onClick={() => setStatusFilter(tab.id)}
-                  className={cn(
-                    "min-h-10 rounded-md px-2.5 py-1 font-medium transition cursor-pointer sm:min-h-[28px]",
-                    statusFilter === tab.id
-                      ? "bg-white text-foreground shadow-xs"
-                      : "text-muted-foreground hover:text-foreground",
-                  )}
-                >
-                  {tab.label}
-                </button>
-              ))}
-            </div>
+            <GlassTabs<StatusFilter>
+              aria-label="Lọc trạng thái điểm danh"
+              size="lg"
+              value={statusFilter}
+              onValueChange={setStatusFilter}
+              highlightClassName="bg-white/95 shadow-xs"
+              className="flex w-full border border-white/75 bg-white/45 backdrop-blur-md sm:w-auto [&_[role=radio]]:min-h-10 [&_[role=radio]]:flex-1 [&_[role=radio]]:px-2.5 [&_[role=radio]]:text-xs sm:[&_[role=radio]]:h-8 sm:[&_[role=radio]]:min-h-0 sm:[&_[role=radio]]:flex-none sm:[&_[role=radio]]:px-3"
+              options={[
+                { value: "all", label: "Tất cả" },
+                { value: "present", label: "Có mặt" },
+                { value: "absent", label: "Chưa quét" },
+              ]}
+            />
           </div>
         </CardHeader>
 
@@ -412,7 +403,7 @@ export function AdminAttendanceView({
                         size="sm"
                         disabled={deletingId === row.id}
                         onClick={() => void handleDeleteStudent(row.id, row.studentCode)}
-                        className="min-h-10 px-3 text-rose-600 hover:bg-rose-50 hover:text-rose-700"
+                        className="min-h-10 px-3! text-rose-600! hover:bg-rose-50 hover:text-rose-700!"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                         {deletingId === row.id ? "Đang xóa..." : "Xóa"}
@@ -464,7 +455,7 @@ export function AdminAttendanceView({
                             size="sm"
                             disabled={deletingId === row.id}
                             onClick={() => void handleDeleteStudent(row.id, row.studentCode)}
-                            className="text-rose-600 hover:bg-rose-50 hover:text-rose-700"
+                            className="text-rose-600! hover:bg-rose-50 hover:text-rose-700!"
                           >
                             <Trash2 className="h-3.5 w-3.5" />
                             {deletingId === row.id ? "Đang xóa..." : "Xóa"}

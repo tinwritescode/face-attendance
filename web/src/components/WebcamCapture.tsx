@@ -296,16 +296,11 @@ export function WebcamCapture({
           className="w-full"
         >
           {isWorking ? (
-            <>
-              <Loader2 className="h-4 w-4 animate-spin" />
-              AI đang xử lý khuôn mặt...
-            </>
+            <Loader2 className="h-4 w-4 animate-spin" />
           ) : (
-            <>
-              <Camera className="h-4 w-4" />
-              {actionLabel}
-            </>
+            <Camera className="h-4 w-4" />
           )}
+          <span>{isWorking ? "AI đang xử lý khuôn mặt..." : actionLabel}</span>
         </Button>
       )}
     </div>
