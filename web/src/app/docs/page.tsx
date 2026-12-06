@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { DocsFaqAccordion } from "@/components/DocsFaqAccordion";
 import {
   AdminGuideIllustration,
   ClassroomSetupIllustration,
@@ -106,55 +107,57 @@ export default function DocsPage() {
   return (
     <div className="space-y-6 sm:space-y-8">
       {/* Hero */}
-      <section className="rounded-2xl border border-border bg-white p-4 shadow-xs sm:p-8">
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div className="max-w-2xl space-y-2.5">
-            <div className="flex flex-wrap items-center gap-2">
-              <Badge variant="info">
-                <BookOpen className="h-3 w-3" />
-                Tài liệu hướng dẫn sử dụng
-              </Badge>
-              <Badge variant="outline">Trường THPT Cần Đước</Badge>
+      <Card>
+        <div className="p-4 sm:p-8">
+          <div className="flex flex-wrap items-start justify-between gap-4">
+            <div className="max-w-2xl space-y-2.5">
+              <div className="flex flex-wrap items-center gap-2">
+                <Badge variant="info">
+                  <BookOpen className="h-3 w-3" />
+                  Tài liệu hướng dẫn sử dụng
+                </Badge>
+                <Badge variant="outline">Trường THPT Cần Đước</Badge>
+              </div>
+              <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+                Hướng dẫn sử dụng Hệ thống Điểm danh Khuôn mặt AI
+              </h1>
+              <p className="text-sm leading-relaxed text-muted-foreground">
+                Hướng dẫn từng bước kèm hình minh họa trực quan dành cho{" "}
+                <strong className="font-semibold text-foreground">Giáo viên / Người quản lý</strong>{" "}
+                và <strong className="font-semibold text-foreground">Học sinh</strong>. Không cần kiến
+                thức kỹ thuật — ai cũng có thể thiết lập và sử dụng trong vài phút.
+              </p>
             </div>
-            <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
-              Hướng dẫn sử dụng Hệ thống Điểm danh Khuôn mặt AI
-            </h1>
-            <p className="text-sm leading-relaxed text-muted-foreground">
-              Hướng dẫn từng bước kèm hình minh họa trực quan dành cho{" "}
-              <strong className="font-semibold text-foreground">Giáo viên / Người quản lý</strong>{" "}
-              và <strong className="font-semibold text-foreground">Học sinh</strong>. Không cần kiến
-              thức kỹ thuật — ai cũng có thể thiết lập và sử dụng trong vài phút.
-            </p>
+            <Link href="/">
+              <Button variant="outline" size="sm">
+                <ArrowLeft className="h-3.5 w-3.5" />
+                Về trang chủ điểm danh
+              </Button>
+            </Link>
           </div>
-          <Link href="/">
-            <Button variant="outline" size="sm">
-              <ArrowLeft className="h-3.5 w-3.5" />
-              Về trang chủ điểm danh
-            </Button>
-          </Link>
-        </div>
 
-        {/* Quick Jump Cards */}
-        <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          {QUICK_SECTIONS.map(({ href, title, desc, icon: Icon, color }) => (
-            <a
-              key={href}
-              href={href}
-              className="group flex items-start gap-3 rounded-xl border border-border bg-secondary/35 p-3.5 transition hover:border-blue-300 hover:bg-blue-50/40"
-            >
-              <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${color}`}>
-                <Icon className="h-4 w-4" />
-              </div>
-              <div className="min-w-0">
-                <div className="text-sm font-semibold text-foreground group-hover:text-blue-700">
-                  {title}
+          {/* Quick Jump Cards */}
+          <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {QUICK_SECTIONS.map(({ href, title, desc, icon: Icon, color }) => (
+              <a
+                key={href}
+                href={href}
+                className="group flex items-start gap-3 rounded-2xl border border-white/75 bg-white/55 p-3.5 backdrop-blur-md transition hover:border-blue-300 hover:bg-white/80"
+              >
+                <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${color}`}>
+                  <Icon className="h-4 w-4" />
                 </div>
-                <p className="mt-0.5 text-xs text-muted-foreground">{desc}</p>
-              </div>
-            </a>
-          ))}
+                <div className="min-w-0">
+                  <div className="text-sm font-semibold text-foreground group-hover:text-blue-700">
+                    {title}
+                  </div>
+                  <p className="mt-0.5 text-xs text-muted-foreground">{desc}</p>
+                </div>
+              </a>
+            ))}
+          </div>
         </div>
-      </section>
+      </Card>
 
       {/* Section 1: Classroom Hardware Setup */}
       <section id="lap-dat" className="scroll-mt-32 md:scroll-mt-20">
@@ -474,16 +477,8 @@ export default function DocsPage() {
               <span>Xử lý nhanh các sự cố thường gặp</span>
             </CardTitle>
           </CardHeader>
-          <CardContent className="space-y-3">
-            {FAQ_ITEMS.map((item) => (
-              <div
-                key={item.q}
-                className="rounded-xl border border-border/90 bg-secondary/30 p-4"
-              >
-                <h3 className="text-sm font-semibold text-foreground">{item.q}</h3>
-                <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">{item.a}</p>
-              </div>
-            ))}
+          <CardContent>
+            <DocsFaqAccordion items={FAQ_ITEMS} />
           </CardContent>
         </Card>
       </section>

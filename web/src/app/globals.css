@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 @theme inline {
   --font-sans: var(--font-be-vietnam), ui-sans-serif, system-ui, -apple-system, sans-serif;
@@ -23,22 +24,22 @@
 
 :root {
   color-scheme: light;
-  --background: #fafafa;
+  --background: #eaf1fb;
   --foreground: #09090b;
-  --card: #ffffff;
+  --card: rgba(255, 255, 255, 0.78);
   --card-foreground: #09090b;
   --primary: #1d4ed8;
   --primary-foreground: #ffffff;
-  --secondary: #f4f4f5;
+  --secondary: rgba(255, 255, 255, 0.56);
   --secondary-foreground: #18181b;
-  --muted: #f4f4f5;
-  --muted-foreground: #71717a;
-  --accent: #eff6ff;
+  --muted: rgba(241, 245, 249, 0.75);
+  --muted-foreground: #52525b;
+  --accent: rgba(219, 234, 254, 0.72);
   --accent-foreground: #1e3a8a;
   --destructive: #dc2626;
   --destructive-foreground: #ffffff;
-  --border: #e4e4e7;
-  --input: #e4e4e7;
+  --border: rgba(15, 23, 42, 0.09);
+  --input: rgba(15, 23, 42, 0.12);
   --ring: #2563eb;
 }
 
@@ -46,6 +47,15 @@ body {
   background-color: var(--background);
   color: var(--foreground);
   font-family: var(--font-sans);
+}
+
+.liquid-backdrop {
+  background:
+    radial-gradient(62% 52% at 12% 8%, rgba(56, 189, 248, 0.34), transparent 68%),
+    radial-gradient(56% 48% at 88% 12%, rgba(99, 102, 241, 0.28), transparent 68%),
+    radial-gradient(50% 45% at 78% 72%, rgba(16, 185, 129, 0.22), transparent 65%),
+    radial-gradient(52% 46% at 16% 84%, rgba(59, 130, 246, 0.24), transparent 68%),
+    linear-gradient(180deg, #eff5ff 0%, #e8f0fc 52%, #eef6f9 100%);
 }
 
 @keyframes scan-beam {

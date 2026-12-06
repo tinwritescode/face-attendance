@@ -106,16 +106,11 @@ export function AdminLoginForm() {
 
             <Button type="submit" size="lg" disabled={busy} className="w-full">
               {busy ? (
-                <>
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                  Đang xác thực...
-                </>
+                <Loader2 className="h-4 w-4 animate-spin" />
               ) : (
-                <>
-                  <Lock className="h-4 w-4" />
-                  Đăng nhập quản trị
-                </>
+                <Lock className="h-4 w-4" />
               )}
+              <span>{busy ? "Đang xác thực..." : "Đăng nhập quản trị"}</span>
             </Button>
           </form>
         </CardContent>
