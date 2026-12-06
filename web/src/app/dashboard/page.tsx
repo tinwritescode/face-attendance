@@ -1,5 +1,23 @@
+import { CalendarCheck2, CheckCircle2, Clock, Sparkles } from "lucide-react";
 import { redirect } from "next/navigation";
 import { LogoutButton } from "@/components/LogoutButton";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Badge } from "@/components/ui/badge";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { getSession } from "@/lib/auth";
 import { getAppConfig } from "@/lib/config";
 import { formatAttendanceDate } from "@/lib/domain";
@@ -12,6 +30,16 @@ function formatTime(iso: string, timeZone: string): string {
     minute: "2-digit",
     second: "2-digit",
   }).format(new Date(iso));
+}
+
+function getInitials(name: string | null, code: string): string {
+  if (name) {
+    const parts = name.trim().split(/\s+/);
+    const last = parts[parts.length - 1] ?? "";
+    const first = parts[0] ?? "";
+    return ((first[0] ?? "") + (last[0] ?? "")).toUpperCase() || code.slice(0, 2);
+  }
+  return code.slice(0, 2).toUpperCase();
 }
 
 export default async function StudentDashboardPage() {
@@ -30,81 +58,153 @@ export default async function StudentDashboardPage() {
   const { timeZone } = getAppConfig();
   const today = formatAttendanceDate(new Date(), timeZone);
   const todayAttendance = attendances.find((a) => a.date === today) ?? null;
+  const latestConfidence = attendances[0]?.confidence ?? null;
 
   return (
-    <div className="mx-auto max-w-3xl space-y-6">
-      <section className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-wide text-indigo-600">
-            Hồ sơ học sinh
-          </p>
-          <h1 className="mt-1 text-2xl font-bold text-slate-900">
-            {student.fullName ?? student.studentCode}
-          </h1>
-          <p className="text-sm text-slate-500">
-            Mã số học sinh: <strong className="text-slate-800">{student.studentCode}</strong>
-          </p>
-        </div>
-        <LogoutButton />
-      </section>
-
-      <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-        <h2 className="text-base font-semibold text-slate-900">
-          Trạng thái điểm danh hôm nay ({today})
-        </h2>
-
-        {todayAttendance ? (
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3.5 text-emerald-900">
+    <div className="mx-auto max-w-4xl space-y-6">
+      <Card>
+        <CardContent className="flex flex-wrap items-center justify-between gap-4 p-6">
+          <div className="flex items-center gap-4">
+            <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-700 text-lg font-bold text-white shadow-sm">
+              {getInitials(student.fullName, student.studentCode)}
+            </div>
             <div>
-              <p className="font-semibold">Đã điểm danh thành công</p>
-              <p className="text-sm text-emerald-700">
-                Giờ check-in: {formatTime(todayAttendance.checkedInAt, timeZone)}
+              <div className="flex flex-wrap items-center gap-2">
+                <h1 className="text-xl font-bold text-foreground sm:text-2xl">
+                  {student.fullName ?? student.studentCode}
+                </h1>
+                <Badge variant="info">{student.studentCode}</Badge>
+              </div>
+              <p className="mt-0.5 text-sm text-muted-foreground">
+                Học sinh Trường THPT Cần Đước • Đã đăng ký nhận diện khuôn mặt AI
               </p>
             </div>
-            <span className="rounded-full bg-emerald-100 px-3 py-1 text-xs font-semibold text-emerald-800">
-              Độ khớp AI: {(todayAttendance.confidence * 100).toFixed(1)}%
-            </span>
           </div>
-        ) : (
-          <div className="mt-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3.5 text-sm text-amber-900">
-            Bạn chưa điểm danh ngày hôm nay. Hãy bấm <strong>Đăng xuất</strong> để quay về trang
-            chủ và dùng nút <strong>Đăng nhập khuôn mặt</strong> để điểm danh.
+          <LogoutButton />
+        </CardContent>
+      </Card>
+
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <Card>
+          <CardContent className="p-5">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                Hôm nay ({today})
+              </span>
+              <CalendarCheck2 className="h-4 w-4 text-emerald-600" />
+            </div>
+            <div className="mt-2 text-lg font-bold text-foreground">
+              {todayAttendance ? "Đã điểm danh" : "Chưa điểm danh"}
+            </div>
+            <p className="mt-1 text-xs text-muted-foreground tabular-nums">
+              {todayAttendance
+                ? `Lúc ${formatTime(todayAttendance.checkedInAt, timeZone)}`
+                : "Đăng xuất để quét điểm danh"}
+            </p>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardContent className="p-5">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                Tổng buổi đã điểm danh
+              </span>
+              <Clock className="h-4 w-4 text-blue-600" />
+            </div>
+            <div className="mt-2 text-2xl font-bold text-foreground tabular-nums">
+              {attendances.length}
+            </div>
+            <p className="mt-1 text-xs text-muted-foreground">30 lượt gần nhất</p>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardContent className="p-5">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                Độ khớp AI gần nhất
+              </span>
+              <Sparkles className="h-4 w-4 text-indigo-600" />
+            </div>
+            <div className="mt-2 text-2xl font-bold text-foreground tabular-nums">
+              {latestConfidence !== null ? `${(latestConfidence * 100).toFixed(1)}%` : "—"}
+            </div>
+            <p className="mt-1 text-xs text-muted-foreground">Ngưỡng xác nhận &ge; 55%</p>
+          </CardContent>
+        </Card>
+      </div>
+
+      {todayAttendance ? (
+        <Alert variant="success">
+          <CheckCircle2 className="h-4 w-4" />
+          <div>
+            <AlertTitle>Điểm danh hôm nay đã được ghi nhận</AlertTitle>
+            <AlertDescription>
+              Bạn đã điểm danh lúc{" "}
+              <strong className="tabular-nums">
+                {formatTime(todayAttendance.checkedInAt, timeZone)}
+              </strong>{" "}
+              với độ khớp AI{" "}
+              <strong className="tabular-nums">
+                {(todayAttendance.confidence * 100).toFixed(1)}%
+              </strong>
+              .
+            </AlertDescription>
           </div>
-        )}
-      </section>
+        </Alert>
+      ) : (
+        <Alert variant="warning">
+          <Clock className="h-4 w-4" />
+          <div>
+            <AlertTitle>Chưa có lượt điểm danh hôm nay</AlertTitle>
+            <AlertDescription>
+              Hãy bấm <strong>Đăng xuất</strong> để quay về trang chủ và dùng chức năng{" "}
+              <strong>Kiosk cửa lớp</strong> hoặc <strong>Đăng nhập khuôn mặt</strong> để ghi nhận
+              điểm danh ngày {today}.
+            </AlertDescription>
+          </div>
+        </Alert>
+      )}
 
-      <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-        <h2 className="text-base font-semibold text-slate-900">Lịch sử điểm danh gần đây</h2>
-
-        {attendances.length === 0 ? (
-          <p className="mt-3 text-sm text-slate-500">Chưa có bản ghi điểm danh nào.</p>
-        ) : (
-          <div className="mt-4 overflow-x-auto">
-            <table className="w-full text-left text-sm">
-              <thead>
-                <tr className="border-b border-slate-200 text-xs uppercase text-slate-500">
-                  <th className="py-2 pr-4">Ngày</th>
-                  <th className="py-2 pr-4">Giờ điểm danh</th>
-                  <th className="py-2">Độ khớp AI</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-base">Lịch sử điểm danh cá nhân</CardTitle>
+          <CardDescription>Các ngày bạn đã quét khuôn mặt thành công tại lớp.</CardDescription>
+        </CardHeader>
+        <CardContent className="p-0">
+          {attendances.length === 0 ? (
+            <p className="px-6 pb-6 text-sm text-muted-foreground">Chưa có bản ghi điểm danh nào.</p>
+          ) : (
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Ngày</TableHead>
+                  <TableHead>Giờ check-in</TableHead>
+                  <TableHead>Độ khớp AI</TableHead>
+                  <TableHead className="text-right">Trạng thái</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
                 {attendances.map((record) => (
-                  <tr key={record.id}>
-                    <td className="py-2.5 pr-4 font-medium text-slate-900">{record.date}</td>
-                    <td className="py-2.5 pr-4 text-slate-600">
+                  <TableRow key={record.id}>
+                    <TableCell className="font-medium tabular-nums">{record.date}</TableCell>
+                    <TableCell className="text-muted-foreground tabular-nums">
                       {formatTime(record.checkedInAt, timeZone)}
-                    </td>
-                    <td className="py-2.5 text-slate-600">
+                    </TableCell>
+                    <TableCell className="tabular-nums">
                       {(record.confidence * 100).toFixed(1)}%
-                    </td>
-                  </tr>
+                    </TableCell>
+                    <TableCell className="text-right">
+                      <Badge variant="success">Có mặt</Badge>
+                    </TableCell>
+                  </TableRow>
                 ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </section>
+              </TableBody>
+            </Table>
+          )}
+        </CardContent>
+      </Card>
     </div>
   );
 }

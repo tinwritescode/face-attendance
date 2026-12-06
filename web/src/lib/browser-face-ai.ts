@@ -3,6 +3,22 @@
 import type * as OrtModule from "onnxruntime-web/wasm";
 import { cosineSimilarity, l2Normalize } from "./domain";
 
+export type FaceAiErrorCode =
+  | "NO_FACE_DETECTED"
+  | "MULTIPLE_FACES"
+  | "INCONSISTENT_FRAMES"
+  | "OTHER";
+
+export class FaceAiError extends Error {
+  readonly code: FaceAiErrorCode;
+
+  constructor(code: FaceAiErrorCode, message: string) {
+    super(message);
+    this.name = "FaceAiError";
+    this.code = code;
+  }
+}
+
 const DETECTOR_W = 320;
 const DETECTOR_H = 240;
 const EMBEDDER_SIZE = 112;
@@ -195,10 +211,16 @@ async function extractSingleFrame(
 
   const faces = nonMaxSuppression(candidates, NMS_IOU_THRESHOLD);
   if (faces.length === 0) {
-    throw new Error("Không phát hiện khuôn mặt nào trong khung hình. Hãy nhìn thẳng vào camera và thử lại.");
+    throw new FaceAiError(
+      "NO_FACE_DETECTED",
+      "Không phát hiện khuôn mặt nào trong khung hình. Hãy nhìn thẳng vào camera và thử lại.",
+    );
   }
   if (faces.length > 1) {
-    throw new Error("Phát hiện nhiều hơn 1 khuôn mặt. Vui lòng chỉ đứng một mình trước camera.");
+    throw new FaceAiError(
+      "MULTIPLE_FACES",
+      "Phát hiện nhiều hơn 1 khuôn mặt. Vui lòng chỉ đứng một mình trước camera.",
+    );
   }
 
   const bbox = faces[0]!;
@@ -279,7 +301,10 @@ export async function extractFaceInBrowser(
     for (let i = 1; i < results.length; i++) {
       const sim = cosineSimilarity(first.embedding, results[i]!.embedding);
       if (sim < MIN_INTER_FRAME_SIMILARITY) {
-        throw new Error("Các ảnh chụp không khớp cùng một khuôn mặt. Hãy giữ yên đầu khi quét.");
+        throw new FaceAiError(
+          "INCONSISTENT_FRAMES",
+          "Các ảnh chụp không khớp cùng một khuôn mặt. Hãy giữ yên đầu khi quét.",
+        );
       }
     }
   }

@@ -1,7 +1,39 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import {
+  AlertCircle,
+  Calendar,
+  CheckCircle2,
+  Download,
+  RefreshCw,
+  Search,
+  Trash2,
+  TrendingUp,
+  UserX,
+  Users,
+} from "lucide-react";
+import { useCallback, useMemo, useState } from "react";
 import { z } from "zod";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { cn } from "@/lib/utils";
 import { LogoutButton } from "./LogoutButton";
 
 const dailyRowSchema = z.object({
@@ -33,14 +65,22 @@ const attendancePayloadSchema = z.object({
 
 export type AdminAttendancePayload = z.infer<typeof attendancePayloadSchema>;
 
+type StatusFilter = "all" | "present" | "absent";
+
 function formatTime(iso: string | null): string {
   if (!iso) return "—";
-  const date = new Date(iso);
   return new Intl.DateTimeFormat("vi-VN", {
     hour: "2-digit",
     minute: "2-digit",
     second: "2-digit",
-  }).format(date);
+  }).format(new Date(iso));
+}
+
+function escapeCsv(value: string): string {
+  if (/[",\n\r]/.test(value)) {
+    return `"${value.replace(/"/g, '""')}"`;
+  }
+  return value;
 }
 
 export function AdminAttendanceView({
@@ -52,9 +92,27 @@ export function AdminAttendanceView({
 }) {
   const [data, setData] = useState<AdminAttendancePayload>(initialData);
   const [selectedDate, setSelectedDate] = useState<string>(initialData.date);
+  const [search, setSearch] = useState("");
+  const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
   const [loading, setLoading] = useState(false);
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+
+  const attendanceRate =
+    data.totalStudents > 0 ? Math.round((data.presentCount / data.totalStudents) * 100) : 0;
+
+  const filteredRows = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return data.rows.filter((row) => {
+      if (statusFilter === "present" && !row.present) return false;
+      if (statusFilter === "absent" && row.present) return false;
+      if (!q) return true;
+      return (
+        row.studentCode.toLowerCase().includes(q) ||
+        (row.fullName?.toLowerCase().includes(q) ?? false)
+      );
+    });
+  }, [data.rows, search, statusFilter]);
 
   const loadForDate = useCallback(async (date: string) => {
     setLoading(true);
@@ -108,149 +166,303 @@ export function AdminAttendanceView({
     }
   };
 
+  const handleExportCsv = () => {
+    const headers = ["Ngày", "Mã số HS", "Họ và tên", "Trạng thái", "Giờ check-in", "Độ khớp AI"];
+    const lines = [
+      headers.map(escapeCsv).join(","),
+      ...data.rows.map((row) =>
+        [
+          data.date,
+          row.studentCode,
+          row.fullName ?? "",
+          row.present ? "Đã điểm danh" : "Chưa điểm danh",
+          formatTime(row.checkedInAt),
+          row.confidence !== null ? `${(row.confidence * 100).toFixed(1)}%` : "",
+        ]
+          .map(escapeCsv)
+          .join(","),
+      ),
+    ];
+
+    // UTF-8 BOM ensures Microsoft Excel renders Vietnamese diacritics cleanly.
+    const blob = new Blob([`\uFEFF${lines.join("\r\n")}`], {
+      type: "text/csv;charset=utf-8;",
+    });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `diem-danh-thpt-can-duoc-${data.date}.csv`;
+    link.click();
+    URL.revokeObjectURL(url);
+  };
+
   return (
     <div className="space-y-6">
-      <section className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-wide text-indigo-600">
-            Quản trị điểm danh ({username})
-          </p>
-          <h1 className="mt-1 text-2xl font-bold text-slate-900">Lịch điểm danh học sinh</h1>
-        </div>
-        <div className="flex items-center gap-3">
-          <input
-            type="date"
-            value={selectedDate}
-            onChange={(e) => handleDateChange(e.target.value)}
-            className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800"
-          />
-          <button
-            type="button"
-            disabled={loading}
-            onClick={() => void loadForDate(selectedDate)}
-            className="rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50"
-          >
-            {loading ? "Đang tải..." : "Làm mới"}
-          </button>
-          <LogoutButton />
-        </div>
-      </section>
+      {/* Header Bar */}
+      <Card>
+        <CardContent className="flex flex-wrap items-center justify-between gap-4 p-6">
+          <div>
+            <div className="flex items-center gap-2">
+              <Badge variant="info">THPT Cần Đước</Badge>
+              <Badge variant="outline">Quản trị: {username}</Badge>
+            </div>
+            <h1 className="mt-2 text-2xl font-bold tracking-tight text-foreground">
+              Bảng theo dõi chuyên cần
+            </h1>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2.5">
+            <div className="relative flex items-center">
+              <Calendar className="pointer-events-none absolute left-3 h-4 w-4 text-muted-foreground" />
+              <input
+                type="date"
+                aria-label="Chọn ngày điểm danh"
+                value={selectedDate}
+                onChange={(e) => handleDateChange(e.target.value)}
+                className="h-9 rounded-lg border border-input bg-card pl-9 pr-3 text-sm font-medium text-foreground shadow-xs outline-none focus:border-ring"
+              />
+            </div>
+
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={loading}
+              onClick={() => void loadForDate(selectedDate)}
+            >
+              <RefreshCw className={cn("h-3.5 w-3.5", loading && "animate-spin")} />
+              Làm mới
+            </Button>
+
+            <Button
+              type="button"
+              variant="secondary"
+              size="sm"
+              disabled={data.rows.length === 0}
+              onClick={handleExportCsv}
+            >
+              <Download className="h-3.5 w-3.5" />
+              Xuất CSV
+            </Button>
+
+            <LogoutButton />
+          </div>
+        </CardContent>
+      </Card>
 
       {error && (
-        <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
-          {error}
-        </div>
+        <Alert variant="destructive">
+          <AlertCircle className="h-4 w-4" />
+          <AlertDescription>{error}</AlertDescription>
+        </Alert>
       )}
 
-      <section className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-          <p className="text-xs font-medium uppercase text-slate-500">Tổng học sinh đã đăng ký</p>
-          <p className="mt-2 text-3xl font-bold text-slate-900">{data.totalStudents}</p>
-        </div>
-        <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-5 shadow-sm">
-          <p className="text-xs font-medium uppercase text-emerald-700">
-            Đã điểm danh ({data.date})
-          </p>
-          <p className="mt-2 text-3xl font-bold text-emerald-900">{data.presentCount}</p>
-        </div>
-        <div className="rounded-2xl border border-amber-200 bg-amber-50 p-5 shadow-sm">
-          <p className="text-xs font-medium uppercase text-amber-700">
-            Chưa điểm danh ({data.date})
-          </p>
-          <p className="mt-2 text-3xl font-bold text-amber-900">{data.absentCount}</p>
-        </div>
+      {/* KPI Cards */}
+      <section className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+        <Card>
+          <CardContent className="p-5">
+            <div className="flex items-center justify-between text-xs font-medium text-muted-foreground">
+              <span>Tổng học sinh</span>
+              <Users className="h-4 w-4 text-blue-600" />
+            </div>
+            <p className="mt-2 text-3xl font-bold tracking-tight text-foreground tabular-nums">
+              {data.totalStudents}
+            </p>
+            <p className="mt-1 text-xs text-muted-foreground">Đã đăng ký khuôn mặt</p>
+          </CardContent>
+        </Card>
+
+        <Card className="border-emerald-200/80 bg-emerald-50/40">
+          <CardContent className="p-5">
+            <div className="flex items-center justify-between text-xs font-medium text-emerald-700">
+              <span>Có mặt ({data.date})</span>
+              <CheckCircle2 className="h-4 w-4 text-emerald-600" />
+            </div>
+            <p className="mt-2 text-3xl font-bold tracking-tight text-emerald-900 tabular-nums">
+              {data.presentCount}
+            </p>
+            <p className="mt-1 text-xs text-emerald-700/80">Đã quét thành công</p>
+          </CardContent>
+        </Card>
+
+        <Card className="border-amber-200/80 bg-amber-50/40">
+          <CardContent className="p-5">
+            <div className="flex items-center justify-between text-xs font-medium text-amber-800">
+              <span>Chưa điểm danh</span>
+              <UserX className="h-4 w-4 text-amber-600" />
+            </div>
+            <p className="mt-2 text-3xl font-bold tracking-tight text-amber-950 tabular-nums">
+              {data.absentCount}
+            </p>
+            <p className="mt-1 text-xs text-amber-800/80">Vắng hoặc chưa quét</p>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardContent className="p-5">
+            <div className="flex items-center justify-between text-xs font-medium text-muted-foreground">
+              <span>Tỷ lệ chuyên cần</span>
+              <TrendingUp className="h-4 w-4 text-indigo-600" />
+            </div>
+            <p className="mt-2 text-3xl font-bold tracking-tight text-foreground tabular-nums">
+              {attendanceRate}%
+            </p>
+            <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-secondary">
+              <div
+                className="h-full rounded-full bg-emerald-500 transition-all"
+                style={{ width: `${attendanceRate}%` }}
+              />
+            </div>
+          </CardContent>
+        </Card>
       </section>
 
-      <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-        <h2 className="text-base font-semibold text-slate-900">
-          Chi tiết ngày {data.date}
-        </h2>
+      {/* Daily Attendance Table */}
+      <Card>
+        <CardHeader className="gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <CardTitle className="text-base">Danh sách điểm danh ngày {data.date}</CardTitle>
+            <CardDescription>
+              Tìm nhanh theo mã số, tên học sinh hoặc lọc theo trạng thái chuyên cần.
+            </CardDescription>
+          </div>
 
-        {data.rows.length === 0 ? (
-          <p className="mt-3 text-sm text-slate-500">Chưa có học sinh nào đăng ký trong hệ thống.</p>
-        ) : (
-          <div className="mt-4 overflow-x-auto">
-            <table className="w-full text-left text-sm">
-              <thead>
-                <tr className="border-b border-slate-200 text-xs uppercase text-slate-500">
-                  <th className="py-2 pr-4">Mã số HS</th>
-                  <th className="py-2 pr-4">Họ tên</th>
-                  <th className="py-2 pr-4">Trạng thái</th>
-                  <th className="py-2 pr-4">Giờ check-in</th>
-                  <th className="py-2 pr-4">Độ khớp</th>
-                  <th className="py-2 text-right">Thao tác</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {data.rows.map((row) => (
-                  <tr key={row.id}>
-                    <td className="py-2.5 pr-4 font-semibold text-slate-900">{row.studentCode}</td>
-                    <td className="py-2.5 pr-4 text-slate-600">{row.fullName ?? "—"}</td>
-                    <td className="py-2.5 pr-4">
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="relative w-full sm:w-56">
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
+              <Input
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Tìm mã số hoặc họ tên..."
+                className="h-9 pl-8 text-xs"
+              />
+            </div>
+
+            <div className="inline-flex rounded-lg border border-border bg-secondary/60 p-0.5 text-xs">
+              {(
+                [
+                  { id: "all", label: "Tất cả" },
+                  { id: "present", label: "Có mặt" },
+                  { id: "absent", label: "Chưa quét" },
+                ] as const
+              ).map((tab) => (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setStatusFilter(tab.id)}
+                  className={cn(
+                    "rounded-md px-2.5 py-1 font-medium transition cursor-pointer",
+                    statusFilter === tab.id
+                      ? "bg-white text-foreground shadow-xs"
+                      : "text-muted-foreground hover:text-foreground",
+                  )}
+                >
+                  {tab.label}
+                </button>
+              ))}
+            </div>
+          </div>
+        </CardHeader>
+
+        <CardContent className="p-0">
+          {filteredRows.length === 0 ? (
+            <p className="px-6 pb-6 text-sm text-muted-foreground">
+              {data.rows.length === 0
+                ? "Chưa có học sinh nào đăng ký trong hệ thống."
+                : "Không tìm thấy học sinh phù hợp bộ lọc."}
+            </p>
+          ) : (
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Mã số HS</TableHead>
+                  <TableHead>Họ và tên</TableHead>
+                  <TableHead>Trạng thái</TableHead>
+                  <TableHead>Giờ check-in</TableHead>
+                  <TableHead>Độ khớp AI</TableHead>
+                  <TableHead className="text-right">Thao tác</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {filteredRows.map((row) => (
+                  <TableRow key={row.id}>
+                    <TableCell className="font-semibold text-foreground">
+                      {row.studentCode}
+                    </TableCell>
+                    <TableCell className="text-muted-foreground">{row.fullName ?? "—"}</TableCell>
+                    <TableCell>
                       {row.present ? (
-                        <span className="inline-flex rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-semibold text-emerald-800">
-                          Đã điểm danh
-                        </span>
+                        <Badge variant="success">Đã điểm danh</Badge>
                       ) : (
-                        <span className="inline-flex rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-semibold text-slate-600">
-                          Chưa điểm danh
-                        </span>
+                        <Badge variant="secondary">Chưa điểm danh</Badge>
                       )}
-                    </td>
-                    <td className="py-2.5 pr-4 text-slate-600">{formatTime(row.checkedInAt)}</td>
-                    <td className="py-2.5 pr-4 text-slate-600">
+                    </TableCell>
+                    <TableCell className="text-muted-foreground tabular-nums">
+                      {formatTime(row.checkedInAt)}
+                    </TableCell>
+                    <TableCell className="text-muted-foreground tabular-nums">
                       {row.confidence !== null ? `${(row.confidence * 100).toFixed(1)}%` : "—"}
-                    </td>
-                    <td className="py-2.5 text-right">
-                      <button
+                    </TableCell>
+                    <TableCell className="text-right">
+                      <Button
                         type="button"
+                        variant="ghost"
+                        size="sm"
                         disabled={deletingId === row.id}
                         onClick={() => void handleDeleteStudent(row.id, row.studentCode)}
-                        className="text-xs font-medium text-rose-600 hover:underline disabled:opacity-50"
+                        className="text-rose-600 hover:bg-rose-50 hover:text-rose-700"
                       >
+                        <Trash2 className="h-3.5 w-3.5" />
                         {deletingId === row.id ? "Đang xóa..." : "Xóa"}
-                      </button>
-                    </td>
-                  </tr>
+                      </Button>
+                    </TableCell>
+                  </TableRow>
                 ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </section>
+              </TableBody>
+            </Table>
+          )}
+        </CardContent>
+      </Card>
 
-      <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-        <h2 className="text-base font-semibold text-slate-900">Lượt điểm danh gần nhất</h2>
-
-        {data.recentAttendances.length === 0 ? (
-          <p className="mt-3 text-sm text-slate-500">Chưa có lượt điểm danh nào.</p>
-        ) : (
-          <div className="mt-4 overflow-x-auto">
-            <table className="w-full text-left text-sm">
-              <thead>
-                <tr className="border-b border-slate-200 text-xs uppercase text-slate-500">
-                  <th className="py-2 pr-4">Ngày</th>
-                  <th className="py-2 pr-4">Giờ</th>
-                  <th className="py-2 pr-4">Mã số HS</th>
-                  <th className="py-2 pr-4">Họ tên</th>
-                  <th className="py-2">Độ khớp</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
+      {/* Recent Check-ins */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-base">Nhật ký điểm danh gần nhất</CardTitle>
+          <CardDescription>30 lượt quét khuôn mặt gần đây nhất trên hệ thống.</CardDescription>
+        </CardHeader>
+        <CardContent className="p-0">
+          {data.recentAttendances.length === 0 ? (
+            <p className="px-6 pb-6 text-sm text-muted-foreground">Chưa có lượt điểm danh nào.</p>
+          ) : (
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Ngày</TableHead>
+                  <TableHead>Giờ</TableHead>
+                  <TableHead>Mã số HS</TableHead>
+                  <TableHead>Họ và tên</TableHead>
+                  <TableHead className="text-right">Độ khớp AI</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
                 {data.recentAttendances.map((item) => (
-                  <tr key={item.id}>
-                    <td className="py-2.5 pr-4 font-medium text-slate-900">{item.date}</td>
-                    <td className="py-2.5 pr-4 text-slate-600">{formatTime(item.checkedInAt)}</td>
-                    <td className="py-2.5 pr-4 font-semibold text-slate-900">{item.studentCode}</td>
-                    <td className="py-2.5 pr-4 text-slate-600">{item.fullName ?? "—"}</td>
-                    <td className="py-2.5 text-slate-600">{(item.confidence * 100).toFixed(1)}%</td>
-                  </tr>
+                  <TableRow key={item.id}>
+                    <TableCell className="font-medium tabular-nums">{item.date}</TableCell>
+                    <TableCell className="text-muted-foreground tabular-nums">
+                      {formatTime(item.checkedInAt)}
+                    </TableCell>
+                    <TableCell className="font-semibold">{item.studentCode}</TableCell>
+                    <TableCell className="text-muted-foreground">{item.fullName ?? "—"}</TableCell>
+                    <TableCell className="text-right tabular-nums">
+                      <Badge variant="success">{(item.confidence * 100).toFixed(1)}%</Badge>
+                    </TableCell>
+                  </TableRow>
                 ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </section>
+              </TableBody>
+            </Table>
+          )}
+        </CardContent>
+      </Card>
     </div>
   );
 }

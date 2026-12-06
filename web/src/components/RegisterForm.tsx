@@ -1,9 +1,21 @@
 "use client";
 
+import { AlertCircle, ArrowLeft, CheckCircle2, Info, Sparkles, UserPlus } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { z } from "zod";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
 import { extractFaceInBrowser } from "@/lib/browser-face-ai";
 import { WebcamCapture } from "./WebcamCapture";
 
@@ -20,10 +32,11 @@ export function RegisterForm() {
   const [error, setError] = useState<string | null>(null);
 
   const trimmedCode = studentCode.trim();
+  const isCodeReady = trimmedCode.length >= 2;
 
   const handleCapture = async (frames: string[]) => {
-    if (!trimmedCode) {
-      setError("Vui lòng nhập mã số học sinh trước khi quét mặt.");
+    if (!isCodeReady) {
+      setError("Vui lòng nhập mã số học sinh (ít nhất 2 ký tự) trước khi quét mặt.");
       return;
     }
 
@@ -33,7 +46,7 @@ export function RegisterForm() {
 
     try {
       const extracted = await extractFaceInBrowser(frames, setStatusMessage);
-      setStatusMessage("Đang lưu hồ sơ vào Cloudflare D1...");
+      setStatusMessage("Đang lưu hồ sơ khuôn mặt vào cơ sở dữ liệu lớp...");
 
       const response = await fetch("/api/auth/register", {
         method: "POST",
@@ -56,7 +69,9 @@ export function RegisterForm() {
       router.push("/dashboard");
       router.refresh();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Đăng ký khuôn mặt thất bại. Vui lòng thử lại.");
+      setError(
+        err instanceof Error ? err.message : "Đăng ký khuôn mặt thất bại. Vui lòng thử lại.",
+      );
     } finally {
       setBusy(false);
       setStatusMessage(null);
@@ -64,79 +79,140 @@ export function RegisterForm() {
   };
 
   return (
-    <div className="mx-auto max-w-xl">
-      <section className="space-y-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-        <div className="space-y-1">
-          <h1 className="text-2xl font-bold text-slate-900">Đăng ký học sinh</h1>
-          <p className="text-sm text-slate-600">
-            Chỉ cần nhập mã số học sinh và quét khuôn mặt — không cần tạo mật khẩu.
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <Badge variant="info" className="mb-2">
+            <Sparkles className="h-3 w-3" />
+            Trường THPT Cần Đước • Ghi danh khuôn mặt
+          </Badge>
+          <h1 className="text-2xl font-bold tracking-tight text-foreground">
+            Đăng ký hồ sơ học sinh mới
+          </h1>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Chỉ cần nhập mã số học sinh và quét khuôn mặt một lần duy nhất — không cần tạo mật
+            khẩu.
           </p>
         </div>
+        <Link href="/">
+          <Button variant="outline" size="sm">
+            <ArrowLeft className="h-3.5 w-3.5" />
+            Về trang điểm danh
+          </Button>
+        </Link>
+      </div>
 
-        <div className="space-y-4">
-          <div>
-            <label htmlFor="studentCode" className="block text-sm font-medium text-slate-700">
-              Mã số học sinh <span className="text-rose-600">*</span>
-            </label>
-            <input
-              id="studentCode"
-              type="text"
-              value={studentCode}
-              onChange={(e) => setStudentCode(e.target.value)}
-              placeholder="Ví dụ: HS2026001"
-              autoComplete="off"
-              className="mt-1.5 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm uppercase text-slate-900 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+        {/* Left: Form & Steps */}
+        <Card className="lg:col-span-5">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2 text-base">
+              <UserPlus className="h-4 w-4 text-primary" />
+              Thông tin học sinh
+            </CardTitle>
+            <CardDescription>
+              Mã số học sinh sẽ được tự động chuẩn hóa viết hoa (ví dụ: 12A1-01).
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-5">
+            <div className="space-y-4">
+              <div className="space-y-1.5">
+                <label htmlFor="studentCode" className="text-sm font-medium text-foreground">
+                  Mã số học sinh <span className="text-rose-600">*</span>
+                </label>
+                <Input
+                  id="studentCode"
+                  type="text"
+                  value={studentCode}
+                  onChange={(e) => setStudentCode(e.target.value)}
+                  placeholder="Ví dụ: 12A1-01 hoặc HS001"
+                  autoComplete="off"
+                  className="uppercase"
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <label htmlFor="fullName" className="text-sm font-medium text-foreground">
+                  Họ và tên{" "}
+                  <span className="text-xs font-normal text-muted-foreground">(Tuỳ chọn)</span>
+                </label>
+                <Input
+                  id="fullName"
+                  type="text"
+                  value={fullName}
+                  onChange={(e) => setFullName(e.target.value)}
+                  placeholder="Ví dụ: Nguyễn Minh Duy"
+                />
+              </div>
+            </div>
+
+            <div className="space-y-2.5 rounded-xl border border-border/80 bg-secondary/40 p-4">
+              <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                Quy trình 3 bước
+              </p>
+              <ol className="space-y-2 text-xs text-foreground/90">
+                <li className="flex items-center gap-2">
+                  <CheckCircle2
+                    className={
+                      isCodeReady ? "h-4 w-4 text-emerald-600" : "h-4 w-4 text-muted-foreground/50"
+                    }
+                  />
+                  <span>Nhập mã số học sinh (bắt buộc)</span>
+                </li>
+                <li className="flex items-center gap-2">
+                  <CheckCircle2 className="h-4 w-4 text-muted-foreground/50" />
+                  <span>Nhìn thẳng vào camera — AI lấy trung bình 3 ảnh liên tiếp</span>
+                </li>
+                <li className="flex items-center gap-2">
+                  <CheckCircle2 className="h-4 w-4 text-muted-foreground/50" />
+                  <span>Lưu vector khuôn mặt (không lưu ảnh thô) &amp; sẵn sàng điểm danh</span>
+                </li>
+              </ol>
+            </div>
+
+            {statusMessage && (
+              <Alert variant="info">
+                <Info className="h-4 w-4" />
+                <AlertDescription>{statusMessage}</AlertDescription>
+              </Alert>
+            )}
+
+            {error && (
+              <Alert variant="destructive">
+                <AlertCircle className="h-4 w-4" />
+                <div>
+                  <AlertTitle>Không thể đăng ký</AlertTitle>
+                  <AlertDescription>{error}</AlertDescription>
+                </div>
+              </Alert>
+            )}
+          </CardContent>
+        </Card>
+
+        {/* Right: Camera Capture */}
+        <Card className="lg:col-span-7">
+          <CardHeader className="pb-4">
+            <CardTitle className="text-base">Quét khuôn mặt đăng ký (3 mẫu)</CardTitle>
+            <CardDescription>
+              Giữ đầu thẳng, ánh sáng đều và đảm bảo chỉ có một mình bạn trong khung hình.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <WebcamCapture
+              actionLabel={
+                isCodeReady
+                  ? `Quét 3 mẫu & Đăng ký (${trimmedCode.toUpperCase()})`
+                  : "Nhập mã số học sinh để bắt đầu quét"
+              }
+              frameCount={3}
+              disabled={!isCodeReady}
+              busy={busy}
+              statusPill="Chụp 3 mẫu AI"
+              onCapture={handleCapture}
             />
-          </div>
-
-          <div>
-            <label htmlFor="fullName" className="block text-sm font-medium text-slate-700">
-              Họ và tên <span className="text-xs font-normal text-slate-400">(Tuỳ chọn)</span>
-            </label>
-            <input
-              id="fullName"
-              type="text"
-              value={fullName}
-              onChange={(e) => setFullName(e.target.value)}
-              placeholder="Ví dụ: Nguyễn Văn An"
-              className="mt-1.5 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
-            />
-          </div>
-        </div>
-
-        <div className="space-y-2">
-          <p className="text-xs text-slate-500">
-            Hệ thống sẽ chụp nhanh 3 khung hình liên tiếp để tăng độ chính xác nhận diện. Hãy nhìn
-            thẳng vào camera đủ sáng.
-          </p>
-          <WebcamCapture
-            actionLabel="Quét khuôn mặt & Đăng ký"
-            frameCount={3}
-            disabled={trimmedCode.length < 2}
-            busy={busy}
-            onCapture={handleCapture}
-          />
-        </div>
-
-        {statusMessage && (
-          <div className="rounded-xl border border-indigo-200 bg-indigo-50 px-4 py-3 text-sm text-indigo-800">
-            {statusMessage}
-          </div>
-        )}
-
-        {error && (
-          <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
-            {error}
-          </div>
-        )}
-
-        <p className="text-center text-sm text-slate-500">
-          Đã đăng ký khuôn mặt rồi?{" "}
-          <Link href="/" className="font-medium text-indigo-600 hover:underline">
-            Về trang chủ đăng nhập khuôn mặt
-          </Link>
-        </p>
-      </section>
+          </CardContent>
+        </Card>
+      </div>
     </div>
   );
 }

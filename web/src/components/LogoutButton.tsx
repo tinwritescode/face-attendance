@@ -1,7 +1,9 @@
 "use client";
 
+import { LogOut } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { Button } from "@/components/ui/button";
 
 export function LogoutButton({ label = "Đăng xuất" }: { label?: string }) {
   const router = useRouter();
@@ -19,13 +21,15 @@ export function LogoutButton({ label = "Đăng xuất" }: { label?: string }) {
   };
 
   return (
-    <button
+    <Button
       type="button"
+      variant="outline"
+      size="sm"
       disabled={loading}
       onClick={() => void handleLogout()}
-      className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50 disabled:opacity-60"
     >
+      <LogOut className="h-3.5 w-3.5" />
       {loading ? "Đang đăng xuất..." : label}
-    </button>
+    </Button>
   );
 }

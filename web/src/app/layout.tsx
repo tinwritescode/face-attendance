@@ -1,39 +1,41 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import { Be_Vietnam_Pro } from "next/font/google";
 import type { ReactNode } from "react";
+import { SiteHeader } from "@/components/SiteHeader";
 import "./globals.css";
 
+const beVietnamPro = Be_Vietnam_Pro({
+  subsets: ["latin", "vietnamese"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-be-vietnam",
+  display: "swap",
+});
+
 export const metadata: Metadata = {
-  title: "Điểm Danh Khuôn Mặt",
-  description: "Hệ thống đăng ký, đăng nhập và điểm danh học sinh bằng AI nhận diện khuôn mặt",
+  title: "THPT Cần Đước — Hệ thống Điểm danh Khuôn mặt AI",
+  description:
+    "Hệ thống đăng ký, nhận diện khuôn mặt AI và điểm danh học sinh Trường Trung học Phổ thông Cần Đước — Thực hiện bởi Duy.",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="vi">
-      <body className="min-h-screen antialiased">
-        <header className="border-b border-slate-200 bg-white">
-          <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3.5">
-            <Link href="/" className="flex items-center gap-2 font-semibold text-slate-900">
-              <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-600 text-sm font-bold text-white">
-                AI
-              </span>
-              <span>Điểm Danh Khuôn Mặt</span>
-            </Link>
-            <nav className="flex items-center gap-4 text-sm font-medium text-slate-600">
-              <Link href="/" className="hover:text-indigo-600">
-                Trang chủ
-              </Link>
-              <Link href="/register" className="hover:text-indigo-600">
-                Đăng ký
-              </Link>
-              <Link href="/admin" className="hover:text-indigo-600">
-                Admin
-              </Link>
-            </nav>
+    <html lang="vi" className={beVietnamPro.variable}>
+      <body className="flex min-h-screen flex-col bg-[radial-gradient(ellipse_at_top,_rgba(37,99,235,0.06),_transparent_55%)] antialiased">
+        <SiteHeader />
+        <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 sm:py-10">
+          {children}
+        </main>
+        <footer className="border-t border-border/80 bg-white/70 py-5">
+          <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-2 px-4 text-xs text-muted-foreground sm:flex-row sm:px-6">
+            <p className="font-medium text-foreground/80">
+              Trường Trung học Phổ thông Cần Đước • Hệ thống Điểm danh AI
+            </p>
+            <p>
+              Phát triển bởi <strong className="font-semibold text-foreground">Duy</strong> • ONNX
+              AI &amp; Cloudflare D1
+            </p>
           </div>
-        </header>
-        <main className="mx-auto max-w-5xl px-4 py-8">{children}</main>
+        </footer>
       </body>
     </html>
   );

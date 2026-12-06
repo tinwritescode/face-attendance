@@ -15,6 +15,7 @@ const faceLoginBodySchema = z
   .object({
     embedding: probeEmbeddingSchema.optional(),
     image: z.string().min(32).optional(),
+    mode: z.enum(["login", "kiosk"]).optional().default("login"),
   })
   .refine((data) => Boolean(data.embedding || data.image), {
     message: "Thiếu dữ liệu khuôn mặt.",
@@ -102,11 +103,13 @@ export async function POST(request: Request) {
     confidence: similarity,
   });
 
-  await setSessionCookie({
-    kind: "student",
-    studentId: matchedStudent.id,
-    studentCode: matchedStudent.studentCode,
-  });
+  if (parsed.data.mode !== "kiosk") {
+    await setSessionCookie({
+      kind: "student",
+      studentId: matchedStudent.id,
+      studentCode: matchedStudent.studentCode,
+    });
+  }
 
   return NextResponse.json({
     student: {
