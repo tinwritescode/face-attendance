@@ -1,6 +1,6 @@
 "use client";
 
-import { GraduationCap, ScanFace, ShieldCheck, UserPlus } from "lucide-react";
+import { BookOpen, GraduationCap, ScanFace, ShieldCheck, UserPlus } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
@@ -9,6 +9,7 @@ const NAV_ITEMS = [
   { href: "/", label: "Điểm danh", icon: ScanFace },
   { href: "/register", label: "Đăng ký HS", icon: UserPlus },
   { href: "/admin", label: "Quản trị", icon: ShieldCheck },
+  { href: "/docs", label: "Hướng dẫn", icon: BookOpen },
 ] as const;
 
 export function SiteHeader() {

@@ -2,6 +2,7 @@
 
 import {
   AlertCircle,
+  BookOpen,
   CheckCircle2,
   Clock,
   Info,
@@ -375,6 +376,12 @@ export function FaceLoginPanel() {
                       Đăng ký học sinh
                     </Button>
                   </Link>
+                  <Link href="/docs">
+                    <Button type="button" size="lg" variant="ghost">
+                      <BookOpen className="h-4 w-4 text-blue-600" />
+                      Hướng dẫn sử dụng
+                    </Button>
+                  </Link>
                 </div>
               </div>
             ) : (
@@ -519,6 +526,12 @@ export function FaceLoginPanel() {
                   <Button variant="outline" className="w-full justify-start">
                     <ShieldCheck className="h-4 w-4 text-emerald-600" />
                     Giáo viên / Admin
+                  </Button>
+                </Link>
+                <Link href="/docs" className="col-span-2 block">
+                  <Button variant="secondary" className="w-full justify-start">
+                    <BookOpen className="h-4 w-4 text-indigo-600" />
+                    Xem hướng dẫn sử dụng chi tiết (/docs)
                   </Button>
                 </Link>
               </div>
