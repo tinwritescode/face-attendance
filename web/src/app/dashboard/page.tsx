@@ -174,34 +174,61 @@ export default async function StudentDashboardPage() {
         </CardHeader>
         <CardContent className="p-0">
           {attendances.length === 0 ? (
-            <p className="px-6 pb-6 text-sm text-muted-foreground">Chưa có bản ghi điểm danh nào.</p>
+            <p className="px-4 pb-5 text-sm text-muted-foreground sm:px-6 sm:pb-6">
+              Chưa có bản ghi điểm danh nào.
+            </p>
           ) : (
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Ngày</TableHead>
-                  <TableHead>Giờ check-in</TableHead>
-                  <TableHead>Độ khớp AI</TableHead>
-                  <TableHead className="text-right">Trạng thái</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
+            <>
+              <div className="divide-y divide-border/80 md:hidden">
                 {attendances.map((record) => (
-                  <TableRow key={record.id}>
-                    <TableCell className="font-medium tabular-nums">{record.date}</TableCell>
-                    <TableCell className="text-muted-foreground tabular-nums">
-                      {formatTime(record.checkedInAt, timeZone)}
-                    </TableCell>
-                    <TableCell className="tabular-nums">
-                      {(record.confidence * 100).toFixed(1)}%
-                    </TableCell>
-                    <TableCell className="text-right">
-                      <Badge variant="success">Có mặt</Badge>
-                    </TableCell>
-                  </TableRow>
+                  <div
+                    key={record.id}
+                    className="flex items-center justify-between gap-3 px-4 py-3"
+                  >
+                    <div>
+                      <div className="text-sm font-semibold text-foreground tabular-nums">
+                        {record.date}
+                      </div>
+                      <div className="text-xs text-muted-foreground tabular-nums">
+                        {formatTime(record.checkedInAt, timeZone)} • Khớp{" "}
+                        {(record.confidence * 100).toFixed(1)}%
+                      </div>
+                    </div>
+                    <Badge variant="success">Có mặt</Badge>
+                  </div>
                 ))}
-              </TableBody>
-            </Table>
+              </div>
+              <div className="hidden md:block">
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Ngày</TableHead>
+                      <TableHead>Giờ check-in</TableHead>
+                      <TableHead>Độ khớp AI</TableHead>
+                      <TableHead className="text-right">Trạng thái</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {attendances.map((record) => (
+                      <TableRow key={record.id}>
+                        <TableCell className="whitespace-nowrap font-medium tabular-nums">
+                          {record.date}
+                        </TableCell>
+                        <TableCell className="whitespace-nowrap text-muted-foreground tabular-nums">
+                          {formatTime(record.checkedInAt, timeZone)}
+                        </TableCell>
+                        <TableCell className="whitespace-nowrap tabular-nums">
+                          {(record.confidence * 100).toFixed(1)}%
+                        </TableCell>
+                        <TableCell className="text-right">
+                          <Badge variant="success">Có mặt</Badge>
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </div>
+            </>
           )}
         </CardContent>
       </Card>

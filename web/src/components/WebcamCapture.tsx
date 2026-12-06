@@ -200,7 +200,7 @@ export function WebcamCapture({
               setSelectedDeviceId(nextId);
               void startCamera(nextId);
             }}
-            className="max-w-[240px] truncate rounded-lg border border-input bg-card px-2.5 py-1 text-xs font-medium text-foreground outline-none focus:border-ring"
+            className="max-w-[185px] truncate rounded-lg border border-input bg-card px-2.5 py-1 text-xs font-medium text-foreground outline-none focus:border-ring sm:max-w-[240px]"
           >
             {devices.map((cam) => (
               <option key={cam.deviceId} value={cam.deviceId}>
@@ -223,25 +223,25 @@ export function WebcamCapture({
           <>
             {/* Top HUD bar */}
             <div className="pointer-events-none absolute inset-x-3 top-3 flex items-center justify-between gap-2">
-              <div className="inline-flex items-center gap-1.5 rounded-full bg-zinc-950/70 px-2.5 py-1 text-[11px] font-medium text-white backdrop-blur-md">
+              <div className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-zinc-950/70 px-2.5 py-1 text-[11px] font-medium text-white backdrop-blur-md">
                 <span
                   className={cn(
-                    "h-2 w-2 rounded-full",
+                    "h-2 w-2 shrink-0 rounded-full",
                     autoScan ? "animate-pulse bg-emerald-400" : "bg-blue-400",
                   )}
                 />
                 <span>{autoScan ? "Kiosk tự động quét" : "Camera trực tiếp"}</span>
               </div>
               {statusPill && (
-                <div className="rounded-full bg-zinc-950/70 px-2.5 py-1 text-[11px] font-medium text-zinc-100 backdrop-blur-md">
+                <div className="truncate whitespace-nowrap rounded-full bg-zinc-950/70 px-2.5 py-1 text-[11px] font-medium text-zinc-100 backdrop-blur-md">
                   {statusPill}
                 </div>
               )}
             </div>
 
             {/* Face framing guide */}
-            <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-              <div className="relative h-56 w-44 sm:h-60 sm:w-48">
+            <div className="pointer-events-none absolute inset-0 flex items-center justify-center pt-5 sm:pt-0">
+              <div className="relative h-40 w-32 sm:h-56 sm:w-44">
                 <span className="absolute left-0 top-0 h-6 w-6 rounded-tl-2xl border-l-2 border-t-2 border-white/90" />
                 <span className="absolute right-0 top-0 h-6 w-6 rounded-tr-2xl border-r-2 border-t-2 border-white/90" />
                 <span className="absolute bottom-0 left-0 h-6 w-6 rounded-bl-2xl border-b-2 border-l-2 border-white/90" />

@@ -245,9 +245,9 @@ export function FaceLoginPanel() {
   );
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5 sm:space-y-6">
       {/* Hero Banner */}
-      <section className="flex flex-col justify-between gap-4 rounded-2xl border border-border bg-white p-6 shadow-xs sm:flex-row sm:items-center">
+      <section className="flex flex-col justify-between gap-4 rounded-2xl border border-border bg-white p-4 shadow-xs sm:flex-row sm:items-center sm:p-6">
         <div className="space-y-1.5">
           <div className="flex flex-wrap items-center gap-2">
             <Badge variant="info">
@@ -256,10 +256,10 @@ export function FaceLoginPanel() {
             </Badge>
             <Badge variant="outline">Phạm vi lớp học • ONNX AI</Badge>
           </div>
-          <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+          <h1 className="text-xl font-bold tracking-tight text-foreground sm:text-3xl">
             Điểm danh học sinh bằng khuôn mặt
           </h1>
-          <p className="max-w-2xl text-sm text-muted-foreground">
+          <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground">
             Học sinh chỉ cần nhìn vào camera trước lớp để AI nhận diện và tự động ghi nhận điểm
             danh — nhanh gọn, không cần thẻ từ hay mật khẩu.
           </p>
@@ -268,36 +268,38 @@ export function FaceLoginPanel() {
       </section>
 
       {/* Main Workspace Grid */}
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+      <div className="grid grid-cols-1 gap-5 sm:gap-6 lg:grid-cols-12">
         {/* Left: Camera & Scanner Card */}
         <Card className="lg:col-span-7">
           <CardHeader className="pb-4">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <CardTitle className="flex items-center gap-2">
-                  <ScanFace className="h-5 w-5 text-primary" />
-                  Trạm quét khuôn mặt
+            <div className="flex items-start justify-between gap-2">
+              <div className="min-w-0">
+                <CardTitle className="flex items-center gap-2 text-base sm:text-lg">
+                  <ScanFace className="h-5 w-5 shrink-0 text-primary" />
+                  <span>Trạm quét khuôn mặt</span>
                 </CardTitle>
                 <CardDescription className="mt-1">
-                  Chọn chế độ Kiosk cửa lớp (tự quét liên tục) hoặc đăng nhập cá nhân.
+                  Chọn chế độ Kiosk tự động hoặc đăng nhập cá nhân.
                 </CardDescription>
               </div>
               <Button
                 type="button"
-                variant="ghost"
+                variant="outline"
                 size="sm"
+                className="min-w-10 shrink-0 px-2.5 sm:min-w-0 sm:px-3"
+                aria-label={soundEnabled ? "Tắt âm báo" : "Bật âm báo"}
                 onClick={() => setSoundEnabled((v) => !v)}
                 title={soundEnabled ? "Tắt âm báo" : "Bật âm báo"}
               >
                 {soundEnabled ? (
                   <>
                     <Volume2 className="h-4 w-4 text-emerald-600" />
-                    <span className="text-xs">Âm báo bật</span>
+                    <span className="hidden text-xs sm:inline">Âm báo bật</span>
                   </>
                 ) : (
                   <>
                     <VolumeX className="h-4 w-4 text-muted-foreground" />
-                    <span className="text-xs">Đã tắt tiếng</span>
+                    <span className="hidden text-xs sm:inline">Đã tắt tiếng</span>
                   </>
                 )}
               </Button>
@@ -312,14 +314,15 @@ export function FaceLoginPanel() {
                   setError(null);
                 }}
                 className={cn(
-                  "flex items-center justify-center gap-2 rounded-lg px-3 py-2 text-xs font-semibold transition-all sm:text-sm cursor-pointer",
+                  "flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg px-2.5 py-2 text-xs font-semibold transition-all sm:gap-2 sm:px-3 sm:text-sm cursor-pointer",
                   mode === "kiosk"
                     ? "bg-white text-foreground shadow-xs ring-1 ring-black/5"
                     : "text-muted-foreground hover:text-foreground",
                 )}
               >
-                <MonitorSmartphone className="h-4 w-4 text-emerald-600" />
-                Kiosk cửa lớp (Tự động)
+                <MonitorSmartphone className="h-4 w-4 shrink-0 text-emerald-600" />
+                <span className="sm:hidden">Kiosk tự động</span>
+                <span className="hidden sm:inline">Kiosk cửa lớp (Tự động)</span>
               </button>
               <button
                 type="button"
@@ -328,39 +331,41 @@ export function FaceLoginPanel() {
                   setError(null);
                 }}
                 className={cn(
-                  "flex items-center justify-center gap-2 rounded-lg px-3 py-2 text-xs font-semibold transition-all sm:text-sm cursor-pointer",
+                  "flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg px-2.5 py-2 text-xs font-semibold transition-all sm:gap-2 sm:px-3 sm:text-sm cursor-pointer",
                   mode === "login"
                     ? "bg-white text-foreground shadow-xs ring-1 ring-black/5"
                     : "text-muted-foreground hover:text-foreground",
                 )}
               >
-                <UserCheck className="h-4 w-4 text-blue-600" />
-                Đăng nhập khuôn mặt
+                <UserCheck className="h-4 w-4 shrink-0 text-blue-600" />
+                <span className="sm:hidden">Đăng nhập mặt</span>
+                <span className="hidden sm:inline">Đăng nhập khuôn mặt</span>
               </button>
             </div>
           </CardHeader>
 
           <CardContent className="space-y-4">
             {!cameraOpen ? (
-              <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-zinc-300 bg-secondary/35 px-6 py-12 text-center">
-                <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-blue-50 text-blue-700 ring-1 ring-blue-200/80">
-                  <ScanFace className="h-8 w-8" />
+              <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-zinc-300 bg-secondary/35 px-4 py-8 text-center sm:px-6 sm:py-12">
+                <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-50 text-blue-700 ring-1 ring-blue-200/80 sm:h-16 sm:w-16">
+                  <ScanFace className="h-7 w-7 sm:h-8 sm:w-8" />
                 </div>
                 <h2 className="mt-4 text-base font-semibold text-foreground">
                   {mode === "kiosk"
                     ? "Sẵn sàng mở trạm Kiosk điểm danh không chạm"
                     : "Sẵn sàng đăng nhập bằng khuôn mặt"}
                 </h2>
-                <p className="mt-1.5 max-w-sm text-sm text-muted-foreground">
+                <p className="mt-1.5 max-w-sm text-sm leading-relaxed text-muted-foreground">
                   {mode === "kiosk"
                     ? "Sau khi bật, học sinh chỉ cần đứng trước camera 1 giây — AI tự nhận diện, phát tiếng bíp và điểm danh ngay."
                     : "Quét khuôn mặt 1 lần để vào trang hồ sơ học sinh và tự động điểm danh hôm nay."}
                 </p>
-                <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+                <div className="mt-6 flex w-full max-w-sm flex-col items-stretch gap-2.5">
                   <Button
                     type="button"
                     size="lg"
                     variant={mode === "kiosk" ? "success" : "default"}
+                    className="w-full whitespace-nowrap"
                     onClick={() => {
                       setError(null);
                       setLastSuccess(null);
@@ -370,18 +375,28 @@ export function FaceLoginPanel() {
                     <ScanFace className="h-4 w-4" />
                     {mode === "kiosk" ? "Bật Kiosk điểm danh tự động" : "Mở camera đăng nhập"}
                   </Button>
-                  <Link href="/register">
-                    <Button type="button" size="lg" variant="outline">
-                      <UserPlus className="h-4 w-4" />
-                      Đăng ký học sinh
-                    </Button>
-                  </Link>
-                  <Link href="/docs">
-                    <Button type="button" size="lg" variant="ghost">
-                      <BookOpen className="h-4 w-4 text-blue-600" />
-                      Hướng dẫn sử dụng
-                    </Button>
-                  </Link>
+                  <div className="grid grid-cols-2 gap-2.5">
+                    <Link href="/register" className="block min-w-0">
+                      <Button
+                        type="button"
+                        variant="outline"
+                        className="h-10 w-full whitespace-nowrap px-3 text-xs sm:text-sm"
+                      >
+                        <UserPlus className="h-4 w-4" />
+                        <span>Đăng ký</span>
+                      </Button>
+                    </Link>
+                    <Link href="/docs" className="block min-w-0">
+                      <Button
+                        type="button"
+                        variant="outline"
+                        className="h-10 w-full whitespace-nowrap px-3 text-xs sm:text-sm"
+                      >
+                        <BookOpen className="h-4 w-4 text-blue-600" />
+                        <span>Hướng dẫn</span>
+                      </Button>
+                    </Link>
+                  </div>
                 </div>
               </div>
             ) : (
@@ -516,22 +531,22 @@ export function FaceLoginPanel() {
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="grid grid-cols-2 gap-2.5">
-                <Link href="/register" className="block">
-                  <Button variant="outline" className="w-full justify-start">
+                <Link href="/register" className="block min-w-0">
+                  <Button variant="outline" className="w-full justify-center px-2.5 text-xs sm:justify-start sm:px-3.5 sm:text-sm">
                     <UserPlus className="h-4 w-4 text-blue-600" />
-                    Đăng ký mới
+                    <span className="truncate">Đăng ký mới</span>
                   </Button>
                 </Link>
-                <Link href="/admin" className="block">
-                  <Button variant="outline" className="w-full justify-start">
+                <Link href="/admin" className="block min-w-0">
+                  <Button variant="outline" className="w-full justify-center px-2.5 text-xs sm:justify-start sm:px-3.5 sm:text-sm">
                     <ShieldCheck className="h-4 w-4 text-emerald-600" />
-                    Giáo viên / Admin
+                    <span className="truncate">Trang Admin</span>
                   </Button>
                 </Link>
-                <Link href="/docs" className="col-span-2 block">
-                  <Button variant="secondary" className="w-full justify-start">
+                <Link href="/docs" className="col-span-2 block min-w-0">
+                  <Button variant="secondary" className="w-full justify-center px-3 text-xs sm:justify-start sm:text-sm">
                     <BookOpen className="h-4 w-4 text-indigo-600" />
-                    Xem hướng dẫn sử dụng chi tiết (/docs)
+                    <span className="truncate">Xem hướng dẫn sử dụng chi tiết</span>
                   </Button>
                 </Link>
               </div>

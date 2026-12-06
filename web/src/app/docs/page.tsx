@@ -89,11 +89,24 @@ const FAQ_ITEMS = [
   },
 ] as const;
 
+function DiagramFrame({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="space-y-1.5">
+      <div className="relative overflow-x-auto rounded-xl border border-border bg-white shadow-2xs">
+        <div className="min-w-[540px] sm:min-w-0">{children}</div>
+      </div>
+      <p className="text-center text-[11px] font-medium text-muted-foreground sm:hidden">
+        Vuốt ngang hình minh họa để xem rõ chi tiết →
+      </p>
+    </div>
+  );
+}
+
 export default function DocsPage() {
   return (
-    <div className="space-y-8">
+    <div className="space-y-6 sm:space-y-8">
       {/* Hero */}
-      <section className="rounded-2xl border border-border bg-white p-6 shadow-xs sm:p-8">
+      <section className="rounded-2xl border border-border bg-white p-4 shadow-xs sm:p-8">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="max-w-2xl space-y-2.5">
             <div className="flex flex-wrap items-center gap-2">
@@ -144,7 +157,7 @@ export default function DocsPage() {
       </section>
 
       {/* Section 1: Classroom Hardware Setup */}
-      <section id="lap-dat" className="scroll-mt-20">
+      <section id="lap-dat" className="scroll-mt-32 md:scroll-mt-20">
         <Card>
           <CardHeader>
             <div className="flex items-center gap-2">
@@ -161,8 +174,10 @@ export default function DocsPage() {
               chuyên dụng đắt tiền.
             </CardDescription>
           </CardHeader>
-          <CardContent className="space-y-6">
-            <ClassroomSetupIllustration />
+          <CardContent className="space-y-5 sm:space-y-6">
+            <DiagramFrame>
+              <ClassroomSetupIllustration />
+            </DiagramFrame>
 
             <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
               <div className="rounded-xl border border-border bg-secondary/30 p-4">
@@ -215,7 +230,7 @@ export default function DocsPage() {
       </section>
 
       {/* Section 2: Student Guide */}
-      <section id="hoc-sinh" className="scroll-mt-20 space-y-6">
+      <section id="hoc-sinh" className="scroll-mt-32 md:scroll-mt-20 space-y-6">
         <Card>
           <CardHeader>
             <div className="flex items-center gap-2">
@@ -232,8 +247,10 @@ export default function DocsPage() {
               mặt.
             </CardDescription>
           </CardHeader>
-          <CardContent className="space-y-6">
-            <RegisterFlowIllustration />
+          <CardContent className="space-y-5 sm:space-y-6">
+            <DiagramFrame>
+              <RegisterFlowIllustration />
+            </DiagramFrame>
 
             <ol className="space-y-3 text-sm text-foreground/90">
               <li className="flex items-start gap-3">
@@ -295,8 +312,10 @@ export default function DocsPage() {
               Hỗ trợ cả chế độ Kiosk cửa lớp không chạm và chế độ Đăng nhập cá nhân xem lịch sử.
             </CardDescription>
           </CardHeader>
-          <CardContent className="space-y-6">
-            <KioskCheckinIllustration />
+          <CardContent className="space-y-5 sm:space-y-6">
+            <DiagramFrame>
+              <KioskCheckinIllustration />
+            </DiagramFrame>
 
             <ol className="space-y-3 text-sm text-foreground/90">
               <li className="flex items-start gap-3">
@@ -346,7 +365,7 @@ export default function DocsPage() {
       </section>
 
       {/* Section 3: Admin / Teacher Guide */}
-      <section id="quan-ly" className="scroll-mt-20">
+      <section id="quan-ly" className="scroll-mt-32 md:scroll-mt-20">
         <Card>
           <CardHeader>
             <div className="flex items-center gap-2">
@@ -362,8 +381,10 @@ export default function DocsPage() {
               Toàn bộ dữ liệu chuyên cần được lưu tự động theo từng ngày trên Cloudflare D1.
             </CardDescription>
           </CardHeader>
-          <CardContent className="space-y-6">
-            <AdminGuideIllustration />
+          <CardContent className="space-y-5 sm:space-y-6">
+            <DiagramFrame>
+              <AdminGuideIllustration />
+            </DiagramFrame>
 
             <ol className="space-y-3 text-sm text-foreground/90">
               <li className="flex items-start gap-3">
@@ -439,7 +460,7 @@ export default function DocsPage() {
       </section>
 
       {/* Section 4: Troubleshooting / FAQ */}
-      <section id="khac-phuc" className="scroll-mt-20">
+      <section id="khac-phuc" className="scroll-mt-32 md:scroll-mt-20">
         <Card>
           <CardHeader>
             <div className="flex items-center gap-2">
@@ -448,9 +469,9 @@ export default function DocsPage() {
                 Câu hỏi thường gặp
               </span>
             </div>
-            <CardTitle className="flex items-center gap-2 pt-1 text-xl">
-              <HelpCircle className="h-5 w-5 text-amber-600" />
-              Xử lý nhanh các sự cố thường gặp
+            <CardTitle className="flex items-start gap-2 pt-1 text-xl">
+              <HelpCircle className="mt-0.5 h-5 w-5 shrink-0 text-amber-600" />
+              <span>Xử lý nhanh các sự cố thường gặp</span>
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-3">

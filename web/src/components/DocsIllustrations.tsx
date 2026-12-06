@@ -2,7 +2,7 @@ export function ClassroomSetupIllustration() {
   return (
     <svg
       viewBox="0 0 640 280"
-      className="h-auto w-full rounded-xl border border-border bg-gradient-to-br from-slate-50 to-blue-50/50"
+      className="block h-auto w-full bg-gradient-to-br from-slate-50 to-blue-50/50"
       role="img"
       aria-label="Sơ đồ lắp đặt camera USB trước cửa lớp học"
     >
@@ -89,7 +89,7 @@ export function RegisterFlowIllustration() {
   return (
     <svg
       viewBox="0 0 640 270"
-      className="h-auto w-full rounded-xl border border-border bg-white"
+      className="block h-auto w-full bg-white"
       role="img"
       aria-label="Minh họa giao diện đăng ký khuôn mặt học sinh"
     >
@@ -176,7 +176,7 @@ export function KioskCheckinIllustration() {
   return (
     <svg
       viewBox="0 0 640 270"
-      className="h-auto w-full rounded-xl border border-border bg-white"
+      className="block h-auto w-full bg-white"
       role="img"
       aria-label="Minh họa chế độ Kiosk cửa lớp tự động điểm danh"
     >
@@ -265,7 +265,7 @@ export function AdminGuideIllustration() {
   return (
     <svg
       viewBox="0 0 640 270"
-      className="h-auto w-full rounded-xl border border-border bg-white"
+      className="block h-auto w-full bg-white"
       role="img"
       aria-label="Minh họa bảng quản trị điểm danh và xuất CSV cho giáo viên"
     >

@@ -5,7 +5,13 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 
-export function LogoutButton({ label = "Đăng xuất" }: { label?: string }) {
+export function LogoutButton({
+  label = "Đăng xuất",
+  compactMobile = false,
+}: {
+  label?: string;
+  compactMobile?: boolean;
+}) {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
 
@@ -29,7 +35,23 @@ export function LogoutButton({ label = "Đăng xuất" }: { label?: string }) {
       onClick={() => void handleLogout()}
     >
       <LogOut className="h-3.5 w-3.5" />
-      {loading ? "Đang đăng xuất..." : label}
+      {loading ? (
+        compactMobile ? (
+          <>
+            <span className="sm:hidden">Thoát...</span>
+            <span className="hidden sm:inline">Đang thoát...</span>
+          </>
+        ) : (
+          <span>Đang thoát...</span>
+        )
+      ) : compactMobile ? (
+        <>
+          <span className="sm:hidden">Thoát</span>
+          <span className="hidden sm:inline">{label}</span>
+        </>
+      ) : (
+        <span>{label}</span>
+      )}
     </Button>
   );
 }

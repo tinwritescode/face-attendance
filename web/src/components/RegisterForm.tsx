@@ -127,7 +127,7 @@ export function RegisterForm() {
                   onChange={(e) => setStudentCode(e.target.value)}
                   placeholder="Ví dụ: 12A1-01 hoặc HS001"
                   autoComplete="off"
-                  className="uppercase"
+                  className="uppercase placeholder:normal-case"
                 />
               </div>
 
@@ -150,21 +150,23 @@ export function RegisterForm() {
               <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                 Quy trình 3 bước
               </p>
-              <ol className="space-y-2 text-xs text-foreground/90">
-                <li className="flex items-center gap-2">
+              <ol className="space-y-2 text-xs leading-relaxed text-foreground/90">
+                <li className="flex items-start gap-2">
                   <CheckCircle2
                     className={
-                      isCodeReady ? "h-4 w-4 text-emerald-600" : "h-4 w-4 text-muted-foreground/50"
+                      isCodeReady
+                        ? "mt-0.5 h-4 w-4 shrink-0 text-emerald-600"
+                        : "mt-0.5 h-4 w-4 shrink-0 text-muted-foreground/50"
                     }
                   />
                   <span>Nhập mã số học sinh (bắt buộc)</span>
                 </li>
-                <li className="flex items-center gap-2">
-                  <CheckCircle2 className="h-4 w-4 text-muted-foreground/50" />
+                <li className="flex items-start gap-2">
+                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground/50" />
                   <span>Nhìn thẳng vào camera — AI lấy trung bình 3 ảnh liên tiếp</span>
                 </li>
-                <li className="flex items-center gap-2">
-                  <CheckCircle2 className="h-4 w-4 text-muted-foreground/50" />
+                <li className="flex items-start gap-2">
+                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground/50" />
                   <span>Lưu vector khuôn mặt (không lưu ảnh thô) &amp; sẵn sàng điểm danh</span>
                 </li>
               </ol>
@@ -202,7 +204,7 @@ export function RegisterForm() {
               actionLabel={
                 isCodeReady
                   ? `Quét 3 mẫu & Đăng ký (${trimmedCode.toUpperCase()})`
-                  : "Nhập mã số học sinh để bắt đầu quét"
+                  : "Nhập mã số HS để bắt đầu quét"
               }
               frameCount={3}
               disabled={!isCodeReady}
