@@ -200,7 +200,7 @@ export function WebcamCapture({
               setSelectedDeviceId(nextId);
               void startCamera(nextId);
             }}
-            className="max-w-[185px] truncate rounded-lg border border-input bg-card px-2.5 py-1 text-xs font-medium text-foreground outline-none focus:border-ring sm:max-w-[240px]"
+            className="min-h-10 max-w-[185px] truncate rounded-lg border border-input bg-card px-2.5 py-1.5 text-base font-medium text-foreground outline-none focus:border-ring sm:min-h-0 sm:max-w-[240px] sm:py-1 sm:text-xs"
           >
             {devices.map((cam) => (
               <option key={cam.deviceId} value={cam.deviceId}>
